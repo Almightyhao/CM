@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中醫智慧診斷系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1208;--ink-mid:#3d2e1a;--ink-light:#6b5540;
+  --paper:#f7f2e8;--paper-warm:#ede6d3;--paper-dark:#d9ceb8;
+  --red-seal:#8b1a1a;--gold:#9a7d3a;--gold-light:#c4a55a;
+  --border-ink:rgba(26,18,8,0.18);
+}
+body{
+  background:#e8e0cc;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(180,160,100,0.06) 27px,rgba(180,160,100,0.06) 28px);
+  min-height:100vh;font-family:'Noto Sans TC',sans-serif;color:var(--ink);
+}
+.app-wrap{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+
+/* HEADER */
+.header{
+  background:var(--ink);padding:22px 32px 18px;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  border-bottom:3px solid var(--gold);position:relative;
+  border-radius:4px 4px 0 0;
+}
+.header::after{content:'';position:absolute;bottom:-6px;left:0;right:0;height:2px;background:rgba(154,125,58,0.3)}
+.header-title{font-family:'Noto Serif TC',serif;color:var(--paper)}
+.header-title h1{font-size:24px;font-weight:700;letter-spacing:.15em;line-height:1.2}
+.header-title p{font-size:11px;color:var(--gold-light);letter-spacing:.25em;margin-top:5px}
+.seal{
+  width:56px;height:56px;border:2.5px solid var(--red-seal);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;transform:rotate(-3deg);
+}
+.seal span{font-family:'Noto Serif TC',serif;color:var(--red-seal);font-size:14px;font-weight:700;letter-spacing:.05em;line-height:1.1}
+
+/* TABS */
+.nav-tabs{
+  display:flex;background:var(--paper-warm);border-bottom:1px solid var(--paper-dark);
+  padding:0 16px;gap:2px;overflow-x:auto;
+}
+.nav-tab{
+  padding:13px 16px 11px;font-family:'Noto Serif TC',serif;font-size:13px;color:var(--ink-light);
+  cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;
+  transition:color .2s,border-color .2s;letter-spacing:.05em;background:none;
+  border-left:none;border-right:none;border-top:none;
+}
+.nav-tab:hover{color:var(--ink)}
+.nav-tab.active{color:var(--ink);border-bottom-color:var(--gold);font-weight:500}
+
+/* CONTENT */
+.content{
+  background:var(--paper);
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(180,160,100,0.05) 27px,rgba(180,160,100,0.05) 28px),
+    repeating-linear-gradient(90deg,transparent,transparent 27px,rgba(180,160,100,0.03) 27px,rgba(180,160,100,0.03) 28px);
+  padding:28px 32px;border-radius:0 0 4px 4px;
+  border:0.5px solid var(--paper-dark);border-top:none;
+}
+.panel{display:none}
+.panel.active{display:block}
+
+.section-title{
+  font-family:'Noto Serif TC',serif;font-size:15px;font-weight:700;color:var(--ink);
+  letter-spacing:.1em;margin-bottom:18px;padding-left:12px;border-left:3px solid var(--gold);
+}
+.subsection{font-size:13px;color:var(--ink-light);margin-bottom:10px;letter-spacing:.05em}
+
+/* SYMPTOM TAGS */
+.tag-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tag{
+  padding:7px 14px;border:1px solid var(--paper-dark);border-radius:2px;
+  font-size:13px;color:var(--ink-mid);cursor:pointer;background:var(--paper);
+  transition:all .2s;font-family:'Noto Sans TC',sans-serif;
+}
+.tag:hover{border-color:var(--gold);color:var(--ink)}
+.tag.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* INPUTS */
+.input-row{display:flex;gap:10px;margin-bottom:18px}
+.tcm-input{
+  flex:1;padding:10px 14px;border:1px solid var(--paper-dark);border-radius:2px;
+  background:rgba(255,255,255,0.6);font-family:'Noto Sans TC',sans-serif;
+  font-size:13px;color:var(--ink);outline:none;
+}
+.tcm-input:focus{border-color:var(--gold);background:white}
+.btn{
+  padding:10px 22px;background:var(--ink);color:var(--paper);border:none;border-radius:2px;
+  font-family:'Noto Serif TC',serif;font-size:13px;cursor:pointer;letter-spacing:.1em;
+  transition:background .2s;white-space:nowrap;
+}
+.btn:hover{background:var(--ink-mid)}
+.btn-outline{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn-outline:hover{background:var(--paper-warm)}
+
+/* RESULT CARD */
+.result-card{
+  background:rgba(255,255,255,0.6);border:1px solid var(--paper-dark);border-radius:2px;
+  padding:16px 20px;margin-bottom:14px;position:relative;
+}
+.result-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);border-radius:2px 0 0 2px}
+.result-label{font-size:11px;color:var(--ink-light);letter-spacing:.15em;margin-bottom:6px}
+.result-value{font-family:'Noto Serif TC',serif;font-size:16px;font-weight:500;color:var(--ink)}
+.result-sub{font-size:12px;color:var(--ink-light);margin-top:6px;line-height:1.7}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--paper-dark);margin:22px 0;position:relative}
+.divider::after{content:'◆';position:absolute;left:50%;top:-7px;transform:translateX(-50%);color:var(--gold);font-size:10px;background:var(--paper);padding:0 8px}
+
+/* SCORE BARS */
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.score-label{width:60px;font-size:12px;color:var(--ink-mid);font-family:'Noto Serif TC',serif;letter-spacing:.05em}
+.score-bar{flex:1;height:5px;background:var(--paper-dark);border-radius:1px;overflow:hidden}
+.score-fill{height:100%;border-radius:1px;transition:width .8s ease}
+.fill-red{background:#cc4444}.fill-gold{background:var(--gold)}.fill-blue{background:#4477aa}.fill-green{background:#558833}
+.score-num{font-size:11px;color:var(--ink-light);width:28px;text-align:right}
+
+/* FIVE ELEMENTS TAGS */
+.wuxing-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.wuxing-tag{padding:5px 14px;border-radius:2px;font-size:12px;font-family:'Noto Serif TC',serif;letter-spacing:.1em;border:1px solid}
+.w-mu{background:#eef6e8;color:#2d6020;border-color:#99cc77}
+.w-huo{background:#fdf0e8;color:#8b2500;border-color:#e8946a}
+.w-tu{background:#fdf8e8;color:#7a5c00;border-color:#d4b84a}
+.w-jin{background:#f5f5f5;color:#444;border-color:#bbb}
+.w-shui{background:#e8f0fa;color:#1a3d7a;border-color:#7a9dcc}
+
+/* QUIZ */
+.quiz-item{background:rgba(255,255,255,0.5);border:1px solid var(--paper-dark);border-radius:2px;padding:16px 18px;margin-bottom:10px}
+.quiz-q{font-family:'Noto Serif TC',serif;font-size:14px;color:var(--ink);margin-bottom:10px;line-height:1.6}
+.quiz-options{display:flex;gap:8px;flex-wrap:wrap}
+.quiz-opt{padding:6px 16px;border:1px solid var(--paper-dark);border-radius:2px;font-size:12px;cursor:pointer;color:var(--ink-mid);background:var(--paper);transition:all .2s}
+.quiz-opt:hover{border-color:var(--gold)}
+.quiz-opt.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* SELECT DROPDOWNS */
+.select-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.select-group label{font-size:12px;color:var(--ink-light);letter-spacing:.08em;display:block;margin-bottom:5px}
+.tcm-select{
+  width:100%;padding:9px 12px;border:1px solid var(--paper-dark);border-radius:2px;
+  background:rgba(255,255,255,0.6);font-family:'Noto Sans TC',sans-serif;
+  font-size:13px;color:var(--ink);outline:none;cursor:pointer;appearance:auto;
+}
+.tcm-select:focus{border-color:var(--gold)}
+
+/* PULSE SECTION */
+.pulse-position-label{font-family:'Noto Serif TC',serif;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:12px;letter-spacing:.08em}
+.pulse-hand-group{margin-bottom:24px;background:rgba(255,255,255,0.4);border:1px solid var(--paper-dark);border-radius:2px;padding:18px}
+.pulse-hand-title{font-family:'Noto Serif TC',serif;font-size:14px;color:var(--gold);letter-spacing:.1em;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--paper-dark)}
+.pulse-positions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pulse-pos{background:rgba(255,255,255,0.5);border:1px solid var(--paper-dark);border-radius:2px;padding:12px}
+.pulse-pos-name{font-family:'Noto Serif TC',serif;font-size:13px;font-weight:500;color:var(--ink);text-align:center;margin-bottom:4px}
+.pulse-pos-organ{font-size:11px;color:var(--ink-light);text-align:center;margin-bottom:10px;letter-spacing:.05em}
+.pulse-wave-svg{display:block;margin:0 auto 8px}
+
+/* TONGUE/FACE SELECT PANELS */
+.diagnosis-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+@media(max-width:600px){.diagnosis-grid{grid-template-columns:1fr}}
+.diag-panel{background:rgba(255,255,255,0.5);border:1px solid var(--paper-dark);border-radius:2px;padding:18px}
+.diag-title{font-family:'Noto Serif TC',serif;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:14px;letter-spacing:.08em;padding-left:8px;border-left:2px solid var(--gold-light)}
+.diag-item{margin-bottom:12px}
+.diag-item label{font-size:12px;color:var(--ink-light);letter-spacing:.06em;display:block;margin-bottom:4px}
+
+/* HERB GRID */
+.herb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+.herb-card{background:rgba(255,255,255,0.6);border:1px solid var(--paper-dark);border-radius:2px;padding:14px;transition:border-color .2s;cursor:pointer}
+.herb-card:hover{border-color:var(--gold)}
+.herb-name{font-family:'Noto Serif TC',serif;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:3px}
+.herb-latin{font-size:11px;color:var(--ink-light);font-style:italic;margin-bottom:7px}
+.herb-desc{font-size:12px;color:var(--ink-light);margin-bottom:8px;line-height:1.6}
+.herb-tags{display:flex;gap:4px;flex-wrap:wrap}
+.herb-tag{font-size:10px;padding:2px 7px;border-radius:1px;background:var(--paper-warm);color:var(--ink-mid);border:1px solid var(--paper-dark)}
+
+/* HIDDEN RESULTS */
+.result-section{display:none;margin-top:4px}
+.result-section.visible{display:block}
+
+/* FOOTER */
+.footer{font-size:11px;color:var(--ink-light);text-align:center;padding:14px 0;border-top:1px solid var(--paper-dark);letter-spacing:.05em;margin-top:4px}
+
+/* OVERALL RESULT PANEL */
+.overall-result{
+  background:var(--paper-warm);border:1px solid var(--paper-dark);border-radius:2px;
+  padding:20px 24px;margin-top:8px;
+}
+.overall-title{font-family:'Noto Serif TC',serif;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:.1em;margin-bottom:16px;text-align:center}
+
+/* TONGUE DIAGRAM */
+.tongue-diagram{
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.4);border:1px solid var(--paper-dark);
+  border-radius:2px;padding:16px;margin-bottom:16px;
+}
+</style>
+</head>
+<body>
+<div class="app-wrap">
+
+<div class="header">
+  <div class="header-title">
+    <h1>中醫智慧診斷系統</h1>
+    <p>Traditional Chinese Medicine · Diagnostic Portal</p>
+  </div>
+  <div class="seal"><span>中</span><span>醫</span></div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('symptoms',this)">症狀分析</button>
+  <button class="nav-tab" onclick="switchTab('constitution',this)">體質測試</button>
+  <button class="nav-tab" onclick="switchTab('tongue',this)">舌診面診</button>
+  <button class="nav-tab" onclick="switchTab('pulse',this)">把脈診斷</button>
+  <button class="nav-tab" onclick="switchTab('herbs',this)">藥方建議</button>
+</div>
+
+<div class="content">
+
+<!-- ===== 症狀分析 ===== -->
+<div class="panel active" id="tab-symptoms">
+  <div class="section-title">症狀輸入與辨證</div>
+  <div class="input-row">
+    <input class="tcm-input" id="symptomInput" placeholder="輸入症狀，如：頭痛、失眠、手腳冰冷...">
+    <button class="btn" onclick="addSymptom()">加入</button>
+  </div>
+  <div class="subsection">常見症狀快速選擇：</div>
+  <div class="tag-grid" id="symptomGrid">
+    <div class="tag" onclick="toggleTag(this)">頭痛眩暈</div>
+    <div class="tag" onclick="toggleTag(this)">失眠多夢</div>
+    <div class="tag" onclick="toggleTag(this)">手腳冰冷</div>
+    <div class="tag" onclick="toggleTag(this)">心悸胸悶</div>
+    <div class="tag" onclick="toggleTag(this)">食慾不振</div>
+    <div class="tag" onclick="toggleTag(this)">腰膝酸軟</div>
+    <div class="tag" onclick="toggleTag(this)">疲倦乏力</div>
+    <div class="tag" onclick="toggleTag(this)">口乾口苦</div>
+    <div class="tag" onclick="toggleTag(this)">便秘腹脹</div>
+    <div class="tag" onclick="toggleTag(this)">面色蒼白</div>
+    <div class="tag" onclick="toggleTag(this)">潮熱盜汗</div>
+    <div class="tag" onclick="toggleTag(this)">咳嗽痰多</div>
+    <div class="tag" onclick="toggleTag(this)">月經不調</div>
+    <div class="tag" onclick="toggleTag(this)">耳鳴耳聾</div>
+    <div class="tag" onclick="toggleTag(this)">視力模糊</div>
+    <div class="tag" onclick="toggleTag(this)">水腫浮腫</div>
+  </div>
+  <div style="display:flex;gap:10px">
+    <button class="btn" onclick="analyzeSymptoms()">辨證分析</button>
+    <button class="btn btn-outline" onclick="clearTags('#symptomGrid','symptomResult')">清除</button>
+  </div>
+
+  <div class="result-section" id="symptomResult">
+    <div class="divider"></div>
+    <div class="section-title">辨證結果</div>
+    <div class="result-card">
+      <div class="result-label">主要證型</div>
+      <div class="result-value">氣血兩虛・腎陽不足</div>
+      <div class="result-sub">根據所選症狀辨識為氣血不足兼腎陽虛衰。建議補氣養血、溫補腎陽為主要治則，佐以健脾益胃。</div>
+    </div>
+    <div class="wuxing-row">
+      <span class="wuxing-tag w-mu">木・肝</span>
+      <span class="wuxing-tag w-tu">土・脾</span>
+      <span class="wuxing-tag w-shui">水・腎</span>
+    </div>
+    <div class="subsection">臟腑功能評估</div>
+    <div class="score-row"><span class="score-label">心</span><div class="score-bar"><div class="score-fill fill-red" style="width:75%"></div></div><span class="score-num">75%</span></div>
+    <div class="score-row"><span class="score-label">肝</span><div class="score-bar"><div class="score-fill fill-green" style="width:45%"></div></div><span class="score-num">45%</span></div>
+    <div class="score-row"><span class="score-label">脾</span><div class="score-bar"><div class="score-fill fill-gold" style="width:38%"></div></div><span class="score-num">38%</span></div>
+    <div class="score-row"><span class="score-label">肺</span><div class="score-bar"><div class="score-fill fill-blue" style="width:82%"></div></div><span class="score-num">82%</span></div>
+    <div class="score-row"><span class="score-label">腎</span><div class="score-bar"><div class="score-fill fill-red" style="width:30%"></div></div><span class="score-num">30%</span></div>
+  </div>
+</div>
+
+<!-- ===== 體質測試 ===== -->
+<div class="panel" id="tab-constitution">
+  <div class="section-title">九種體質辨識問卷</div>
+
+  <div class="quiz-item">
+    <div class="quiz-q">1. 您是否經常感到疲倦乏力，即使休息後仍難以恢復精神？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="selectOpt(this)">從不</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">偶爾</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">經常</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">總是</div>
+    </div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">2. 您的手腳是否常感到冰冷，尤其在冬天或吹冷氣時？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="selectOpt(this)">從不</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">偶爾</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">經常</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">總是</div>
+    </div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">3. 您是否容易感到口乾舌燥，或有五心煩熱（手心、腳心、心口發熱）？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="selectOpt(this)">從不</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">偶爾</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">經常</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">總是</div>
+    </div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">4. 您的情緒是否容易起伏，感到煩躁易怒或鬱悶不舒？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="selectOpt(this)">從不</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">偶爾</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">經常</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">總是</div>
+    </div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">5. 您的皮膚是否偏油膩，容易長痘或有濕疹問題？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="selectOpt(this)">從不</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">偶爾</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">經常</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">總是</div>
+    </div>
+  </div>
+  <div class="quiz-item">
+    <div class="quiz-q">6. 您是否對外界環境（氣候、食物、花粉）容易產生過敏反應？</div>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="selectOpt(this)">從不</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">偶爾</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">經常</div>
+      <div class="quiz-opt" onclick="selectOpt(this)">總是</div>
+    </div>
+  </div>
+
+  <button class="btn" style="margin-top:8px" onclick="showConstitution()">查看體質結果</button>
+
+  <div class="result-section" id="constitutionResult">
+    <div class="divider"></div>
+    <div class="result-card">
+      <div class="result-label">您的體質類型</div>
+      <div class="result-value">氣虛質・陽虛質</div>
+      <div class="result-sub">氣虛質佔主導，伴有陽虛傾向。建議多食補氣溫陽之品，如黃耆、黨參、生薑，避免生冷飲食，保持規律作息，適當進行舒緩運動如太極拳、八段錦。</div>
+    </div>
+    <div class="wuxing-row">
+      <span class="wuxing-tag w-tu">平和質 12%</span>
+      <span class="wuxing-tag w-huo">氣虛質 48%</span>
+      <span class="wuxing-tag w-shui">陽虛質 31%</span>
+      <span class="wuxing-tag w-jin">其他 9%</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 舌診面診 ===== -->
+<div class="panel" id="tab-tongue">
+
+  <div class="tongue-diagram">
+    <svg width="320" height="160" viewBox="0 0 320 160">
+      <text x="160" y="16" font-family="Noto Serif TC,serif" font-size="11" fill="#3d2e1a" text-anchor="middle" font-weight="500">舌診分區示意圖</text>
+      <!-- tongue body -->
+      <ellipse cx="160" cy="98" rx="68" ry="52" fill="#f5c0b8" stroke="#c47060" stroke-width="1.5"/>
+      <ellipse cx="160" cy="102" rx="60" ry="44" fill="#f0a8a0" stroke="none"/>
+      <!-- region dividers -->
+      <line x1="160" y1="50" x2="160" y2="146" stroke="#c47060" stroke-width="0.6" stroke-dasharray="3,3" opacity="0.4"/>
+      <line x1="100" y1="82" x2="220" y2="82" stroke="#c47060" stroke-width="0.6" stroke-dasharray="3,3" opacity="0.4"/>
+      <line x1="108" y1="112" x2="212" y2="112" stroke="#c47060" stroke-width="0.6" stroke-dasharray="3,3" opacity="0.4"/>
+      <!-- labels -->
+      <text x="160" y="70" font-family="Noto Serif TC,serif" font-size="10" fill="#6b2020" text-anchor="middle">舌尖・心肺</text>
+      <text x="126" y="100" font-family="Noto Serif TC,serif" font-size="9.5" fill="#6b2020" text-anchor="middle">左・肝膽</text>
+      <text x="194" y="100" font-family="Noto Serif TC,serif" font-size="9.5" fill="#6b2020" text-anchor="middle">右・肝膽</text>
+      <text x="160" y="100" font-family="Noto Serif TC,serif" font-size="10" fill="#6b2020" text-anchor="middle">中・脾胃</text>
+      <text x="160" y="130" font-family="Noto Serif TC,serif" font-size="10" fill="#6b2020" text-anchor="middle">舌根・腎</text>
+      <!-- direction label -->
+      <text x="100" y="155" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#9a7d3a" text-anchor="middle">← 舌尖（前）</text>
+      <text x="220" y="155" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#9a7d3a" text-anchor="middle">舌根（後）→</text>
+    </svg>
+  </div>
+
+  <div class="section-title">舌診選項</div>
+  <div class="diagnosis-grid">
+    <div class="diag-panel">
+      <div class="diag-title">舌質（舌體）</div>
+      <div class="diag-item">
+        <label>舌色</label>
+        <select class="tcm-select" id="tongueColor">
+          <option value="">請選擇</option>
+          <option>淡白（氣血不足）</option>
+          <option>淡紅（正常/略虛）</option>
+          <option>紅（熱證）</option>
+          <option>絳紅（熱入營血）</option>
+          <option>紫暗（血瘀）</option>
+          <option>青紫（寒凝血瘀）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>舌形</label>
+        <select class="tcm-select" id="tongueShape">
+          <option value="">請選擇</option>
+          <option>胖大（脾虛濕盛）</option>
+          <option>瘦薄（氣血虧虛）</option>
+          <option>正常</option>
+          <option>裂紋（陰虛）</option>
+          <option>齒痕（脾氣虛）</option>
+          <option>芒刺（熱盛）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>舌態</label>
+        <select class="tcm-select" id.tongueDynamic">
+          <option value="">請選擇</option>
+          <option>正常活動</option>
+          <option>強硬（熱極/痰阻）</option>
+          <option>痿軟（氣血大虧）</option>
+          <option>顫動（氣虛/肝風）</option>
+          <option>歪斜（中風）</option>
+        </select>
+      </div>
+    </div>
+    <div class="diag-panel">
+      <div class="diag-title">舌苔</div>
+      <div class="diag-item">
+        <label>苔色</label>
+        <select class="tcm-select" id="tongueCoating">
+          <option value="">請選擇</option>
+          <option>白苔（正常/寒證）</option>
+          <option>黃苔（熱證）</option>
+          <option>灰黑苔（重症/陰虛）</option>
+          <option>無苔/鏡面舌（陰虛）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>苔質</label>
+        <select class="tcm-select" id="tongueCoatTexture">
+          <option value="">請選擇</option>
+          <option>薄苔（正常/輕證）</option>
+          <option>厚苔（痰濕/食積）</option>
+          <option>膩苔（濕濁/痰飲）</option>
+          <option>燥苔（傷津/熱盛）</option>
+          <option>滑苔（濕/痰飲）</option>
+          <option>剝苔（胃陰虛）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>苔分佈</label>
+        <select class="tcm-select" id="tongueCoatDist">
+          <option value="">請選擇</option>
+          <option>均勻分佈</option>
+          <option>根部厚（腸胃積滯）</option>
+          <option>前薄後厚</option>
+          <option>中間少苔（胃陰虛）</option>
+          <option>偏於一側</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">面診選項</div>
+  <div class="diagnosis-grid">
+    <div class="diag-panel">
+      <div class="diag-title">面色氣色</div>
+      <div class="diag-item">
+        <label>整體面色</label>
+        <select class="tcm-select" id="faceColor">
+          <option value="">請選擇</option>
+          <option>紅潤有光（正常）</option>
+          <option>蒼白（氣血虛/寒）</option>
+          <option>萎黃（脾胃虛）</option>
+          <option>潮紅（陰虛火旺）</option>
+          <option>面紅如妝（虛陽外越）</option>
+          <option>青灰（寒凝/痛症）</option>
+          <option>黧黑（腎虛/血瘀）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>額頭（心/肺區）</label>
+        <select class="tcm-select" id="faceForehead">
+          <option value="">請選擇</option>
+          <option>正常</option>
+          <option>紅赤（心火上炎）</option>
+          <option>蒼白（心氣不足）</option>
+          <option>暗沉（氣血瘀滯）</option>
+          <option>多紋（思慮過度）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>鼻部（脾胃區）</label>
+        <select class="tcm-select" id="faceNose">
+          <option value="">請選擇</option>
+          <option>正常</option>
+          <option>鼻頭發紅（脾胃積熱）</option>
+          <option>鼻頭蒼白（脾胃虛寒）</option>
+          <option>鼻翼發紅（胃熱）</option>
+          <option>鼻頭油膩（濕熱）</option>
+        </select>
+      </div>
+    </div>
+    <div class="diag-panel">
+      <div class="diag-title">局部觀察</div>
+      <div class="diag-item">
+        <label>眼周（肝腎區）</label>
+        <select class="tcm-select" id="faceEyes">
+          <option value="">請選擇</option>
+          <option>正常</option>
+          <option>眼周黑暗（腎虛/熬夜）</option>
+          <option>眼白發黃（濕熱/肝膽）</option>
+          <option>眼周浮腫（腎虛水腫）</option>
+          <option>眼白充血（肝火上炎）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>嘴唇（脾胃區）</label>
+        <select class="tcm-select" id="faceLips">
+          <option value="">請選擇</option>
+          <option>紅潤（正常）</option>
+          <option>淡白（氣血不足）</option>
+          <option>深紅乾燥（熱盛傷津）</option>
+          <option>青紫（寒凝血瘀）</option>
+          <option>口角糜爛（脾胃濕熱）</option>
+        </select>
+      </div>
+      <div class="diag-item">
+        <label>兩頰（肝/大腸區）</label>
+        <select class="tcm-select" id="faceCheeks">
+          <option value="">請選擇</option>
+          <option>正常</option>
+          <option>兩頰潮紅（陰虛/肝火）</option>
+          <option>顴紅如妝（陰虛陽亢）</option>
+          <option>色斑明顯（血瘀/肝鬱）</option>
+          <option>蒼白（肺氣虛）</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="analyzeTongueFace()">舌診面診分析</button>
+
+  <div class="result-section" id="tongueFaceResult">
+    <div class="divider"></div>
+    <div class="result-card">
+      <div class="result-label">舌診綜合分析</div>
+      <div class="result-value" id="tongueResultText">舌淡，苔白膩，有齒痕</div>
+      <div class="result-sub" id="tongueResultSub">舌色淡提示氣血不足，白膩苔為寒濕困脾，齒痕為脾氣虛弱之象。辨證：脾氣虛弱、寒濕內困。</div>
+    </div>
+    <div class="result-card">
+      <div class="result-label">面診綜合分析</div>
+      <div class="result-value" id="faceResultText">面色萎黃，眼周略暗</div>
+      <div class="result-sub" id="faceResultSub">面色萎黃提示脾胃氣虛，眼周色暗為腎氣不足或睡眠欠佳，與舌診結果相互印證，整體為氣虛夾濕之象。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 把脈診斷 ===== -->
+<div class="panel" id="tab-pulse">
+  <div class="section-title">寸關尺三部九候診脈</div>
+
+  <!-- Wrist pulse diagram -->
+  <div class="tongue-diagram" style="margin-bottom:20px">
+    <svg width="480" height="140" viewBox="0 0 480 140">
+      <text x="240" y="16" font-family="Noto Serif TC,serif" font-size="11" fill="#3d2e1a" text-anchor="middle" font-weight="500">診脈部位示意圖（橈動脈）</text>
+
+      <!-- LEFT WRIST -->
+      <text x="90" y="36" font-family="Noto Serif TC,serif" font-size="10" fill="#9a7d3a" text-anchor="middle">左手</text>
+      <!-- wrist/forearm shape -->
+      <rect x="20" y="44" width="140" height="36" rx="18" fill="#f5e8d0" stroke="#c4a55a" stroke-width="1.2"/>
+      <!-- radial artery line -->
+      <line x1="30" y1="62" x2="150" y2="62" stroke="#cc6644" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <!-- finger positions -->
+      <rect x="42" y="40" width="24" height="8" rx="3" fill="#d9ceb8" stroke="#9a7d3a" stroke-width="1"/>
+      <rect x="74" y="40" width="24" height="8" rx="3" fill="#d9ceb8" stroke="#9a7d3a" stroke-width="1"/>
+      <rect x="106" y="40" width="24" height="8" rx="3" fill="#d9ceb8" stroke="#9a7d3a" stroke-width="1"/>
+      <!-- labels under -->
+      <text x="54" y="96" font-family="Noto Serif TC,serif" font-size="10" fill="#3d2e1a" text-anchor="middle">寸</text>
+      <text x="86" y="96" font-family="Noto Serif TC,serif" font-size="10" fill="#3d2e1a" text-anchor="middle">關</text>
+      <text x="118" y="96" font-family="Noto Serif TC,serif" font-size="10" fill="#3d2e1a" text-anchor="middle">尺</text>
+      <text x="54" y="110" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#6b5540" text-anchor="middle">心・小腸</text>
+      <text x="86" y="110" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#6b5540" text-anchor="middle">肝・膽</text>
+      <text x="118" y="110" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#6b5540" text-anchor="middle">腎陰・膀胱</text>
+      <!-- wrist bone marker -->
+      <circle cx="144" cy="62" r="5" fill="#e8d0b0" stroke="#c4a55a" stroke-width="1"/>
+      <text x="144" y="80" font-family="Noto Sans TC,sans-serif" font-size="8" fill="#9a7d3a" text-anchor="middle">橈骨</text>
+      <!-- direction -->
+      <text x="27" y="80" font-family="Noto Sans TC,sans-serif" font-size="8" fill="#9a7d3a" text-anchor="start">← 手肘</text>
+      <text x="20" y="130" font-family="Noto Sans TC,sans-serif" font-size="8" fill="#9a7d3a">手腕（手心向上）</text>
+
+      <!-- divider -->
+      <line x1="240" y1="30" x2="240" y2="120" stroke="#d9ceb8" stroke-width="1"/>
+
+      <!-- RIGHT WRIST -->
+      <text x="370" y="36" font-family="Noto Serif TC,serif" font-size="10" fill="#9a7d3a" text-anchor="middle">右手</text>
+      <rect x="300" y="44" width="140" height="36" rx="18" fill="#f5e8d0" stroke="#c4a55a" stroke-width="1.2"/>
+      <line x1="310" y1="62" x2="430" y2="62" stroke="#cc6644" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <rect x="322" y="40" width="24" height="8" rx="3" fill="#d9ceb8" stroke="#9a7d3a" stroke-width="1"/>
+      <rect x="354" y="40" width="24" height="8" rx="3" fill="#d9ceb8" stroke="#9a7d3a" stroke-width="1"/>
+      <rect x="386" y="40" width="24" height="8" rx="3" fill="#d9ceb8" stroke="#9a7d3a" stroke-width="1"/>
+      <text x="334" y="96" font-family="Noto Serif TC,serif" font-size="10" fill="#3d2e1a" text-anchor="middle">寸</text>
+      <text x="366" y="96" font-family="Noto Serif TC,serif" font-size="10" fill="#3d2e1a" text-anchor="middle">關</text>
+      <text x="398" y="96" font-family="Noto Serif TC,serif" font-size="10" fill="#3d2e1a" text-anchor="middle">尺</text>
+      <text x="334" y="110" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#6b5540" text-anchor="middle">肺・大腸</text>
+      <text x="366" y="110" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#6b5540" text-anchor="middle">脾・胃</text>
+      <text x="398" y="110" font-family="Noto Sans TC,sans-serif" font-size="9" fill="#6b5540" text-anchor="middle">腎陽・命門</text>
+      <circle cx="424" cy="62" r="5" fill="#e8d0b0" stroke="#c4a55a" stroke-width="1"/>
+      <text x="424" y="80" font-family="Noto Sans TC,sans-serif" font-size="8" fill="#9a7d3a" text-anchor="middle">橈骨</text>
+      <text x="305" y="80" font-family="Noto Sans TC,sans-serif" font-size="8" fill="#9a7d3a" text-anchor="start">← 手肘</text>
+      <text x="300" y="130" font-family="Noto Sans TC,sans-serif" font-size="8" fill="#9a7d3a">手腕（手心向上）</text>
+    </svg>
+  </div>
+
+  <div style="font-size:13px;color:var(--ink-light);margin-bottom:20px;line-height:1.8">
+    以橈骨莖突為基準定關位，向手腕方向為寸，向手肘方向為尺。請依中醫師診脈結果填寫各部脈象。
+  </div>
+
+  <!-- 左手 -->
+  <div class="pulse-hand-group">
+    <div class="pulse-hand-title">左手脈象</div>
+    <div class="pulse-positions">
+
+      <div class="pulse-pos">
+        <div class="pulse-pos-name">寸</div>
+        <div class="pulse-pos-organ">心・小腸</div>
+        <svg class="pulse-wave-svg" width="90" height="28" viewBox="0 0 90 28">
+          <polyline points="0,14 15,14 18,4 22,24 26,14 41,14 44,4 48,24 52,14 67,14 70,4 74,24 78,14 90,14" fill="none" stroke="#9a7d3a" stroke-width="1.2"/>
+        </svg>
+        <select class="tcm-select" id="lCun">
+          <option value="">請選擇脈象</option>
+          <option>浮（表證/虛）</option>
+          <option>沉（裡證）</option>
+          <option>數（熱證）</option>
+          <option>遲（寒證）</option>
+          <option>細（虛弱）</option>
+          <option>弦（肝鬱/痛）</option>
+          <option>滑（痰濕/實）</option>
+          <option>澀（血瘀/虛）</option>
+          <option>虛（氣血虛）</option>
+          <option>實（邪氣盛）</option>
+          <option>洪（熱盛）</option>
+          <option>微（陽虛極）</option>
+          <option>緩（脾虛/正常）</option>
+          <option>緊（寒/痛）</option>
+        </select>
+      </div>
+
+      <div class="pulse-pos">
+        <div class="pulse-pos-name">關</div>
+        <div class="pulse-pos-organ">肝・膽</div>
+        <svg class="pulse-wave-svg" width="90" height="28" viewBox="0 0 90 28">
+          <polyline points="0,14 18,14 20,16 28,16 30,12 38,16 40,14 58,14 60,16 68,16 70,12 78,16 80,14 90,14" fill="none" stroke="#9a7d3a" stroke-width="1.2"/>
+        </svg>
+        <select class="tcm-select" id="lGuan">
+          <option value="">請選擇脈象</option>
+          <option>浮（表證/虛）</option>
+          <option>沉（裡證）</option>
+          <option>數（熱證）</option>
+          <option>遲（寒證）</option>
+          <option>細（虛弱）</option>
+          <option>弦（肝鬱/痛）</option>
+          <option>滑（痰濕/實）</option>
+          <option>澀（血瘀/虛）</option>
+          <option>虛（氣血虛）</option>
+          <option>實（邪氣盛）</option>
+          <option>洪（熱盛）</option>
+          <option>微（陽虛極）</option>
+          <option>緩（脾虛/正常）</option>
+          <option>緊（寒/痛）</option>
+        </select>
+      </div>
+
+      <div class="pulse-pos">
+        <div class="pulse-pos-name">尺</div>
+        <div class="pulse-pos-organ">腎陰・膀胱</div>
+        <svg class="pulse-wave-svg" width="90" height="28" viewBox="0 0 90 28">
+          <polyline points="0,14 25,14 28,8 35,20 42,14 65,14 68,8 75,20 82,14 90,14" fill="none" stroke="#4477aa" stroke-width="1.2"/>
+        </svg>
+        <select class="tcm-select" id="lChi">
+          <option value="">請選擇脈象</option>
+          <option>浮（表證/虛）</option>
+          <option>沉（裡證）</option>
+          <option>數（熱證）</option>
+          <option>遲（寒證）</option>
+          <option>細（虛弱）</option>
+          <option>弦（肝鬱/痛）</option>
+          <option>滑（痰濕/實）</option>
+          <option>澀（血瘀/虛）</option>
+          <option>虛（氣血虛）</option>
+          <option>實（邪氣盛）</option>
+          <option>洪（熱盛）</option>
+          <option>微（陽虛極）</option>
+          <option>緩（脾虛/正常）</option>
+          <option>緊（寒/痛）</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右手 -->
+  <div class="pulse-hand-group">
+    <div class="pulse-hand-title">右手脈象</div>
+    <div class="pulse-positions">
+
+      <div class="pulse-pos">
+        <div class="pulse-pos-name">寸</div>
+        <div class="pulse-pos-organ">肺・大腸</div>
+        <svg class="pulse-wave-svg" width="90" height="28" viewBox="0 0 90 28">
+          <polyline points="0,14 15,14 18,4 22,24 26,14 41,14 44,4 48,24 52,14 67,14 70,4 74,24 78,14 90,14" fill="none" stroke="#9a7d3a" stroke-width="1.2"/>
+        </svg>
+        <select class="tcm-select" id="rCun">
+          <option value="">請選擇脈象</option>
+          <option>浮（表證/虛）</option>
+          <option>沉（裡證）</option>
+          <option>數（熱證）</option>
+          <option>遲（寒證）</option>
+          <option>細（虛弱）</option>
+          <option>弦（肝鬱/痛）</option>
+          <option>滑（痰濕/實）</option>
+          <option>澀（血瘀/虛）</option>
+          <option>虛（氣血虛）</option>
+          <option>實（邪氣盛）</option>
+          <option>洪（熱盛）</option>
+          <option>微（陽虛極）</option>
+          <option>緩（脾虛/正常）</option>
+          <option>緊（寒/痛）</option>
+        </select>
+      </div>
+
+      <div class="pulse-pos">
+        <div class="pulse-pos-name">關</div>
+        <div class="pulse-pos-organ">脾・胃</div>
+        <svg class="pulse-wave-svg" width="90" height="28" viewBox="0 0 90 28">
+          <polyline points="0,14 18,14 20,16 28,16 30,12 38,16 40,14 58,14 60,16 68,16 70,12 78,16 80,14 90,14" fill="none" stroke="#9a7d3a" stroke-width="1.2"/>
+        </svg>
+        <select class="tcm-select" id="rGuan">
+          <option value="">請選擇脈象</option>
+          <option>浮（表證/虛）</option>
+          <option>沉（裡證）</option>
+          <option>數（熱證）</option>
+          <option>遲（寒證）</option>
+          <option>細（虛弱）</option>
+          <option>弦（肝鬱/痛）</option>
+          <option>滑（痰濕/實）</option>
+          <option>澀（血瘀/虛）</option>
+          <option>虛（氣血虛）</option>
+          <option>實（邪氣盛）</option>
+          <option>洪（熱盛）</option>
+          <option>微（陽虛極）</option>
+          <option>緓（脾虛/正常）</option>
+          <option>緊（寒/痛）</option>
+        </select>
+      </div>
+
+      <div class="pulse-pos">
+        <div class="pulse-pos-name">尺</div>
+        <div class="pulse-pos-organ">腎陽・命門</div>
+        <svg class="pulse-wave-svg" width="90" height="28" viewBox="0 0 90 28">
+          <polyline points="0,14 25,14 28,8 35,20 42,14 65,14 68,8 75,20 82,14 90,14" fill="none" stroke="#4477aa" stroke-width="1.2"/>
+        </svg>
+        <select class="tcm-select" id="rChi">
+          <option value="">請選擇脈象</option>
+          <option>浮（表證/虛）</option>
+          <option>沉（裡證）</option>
+          <option>數（熱證）</option>
+          <option>遲（寒證）</option>
+          <option>細（虛弱）</option>
+          <option>弦（肝鬱/痛）</option>
+          <option>滑（痰濕/實）</option>
+          <option>澀（血瘀/虛）</option>
+          <option>虛（氣血虛）</option>
+          <option>實（邪氣盛）</option>
+          <option>洪（熱盛）</option>
+          <option>微（陽虛極）</option>
+          <option>緩（脾虛/正常）</option>
+          <option>緊（寒/痛）</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 脈力補充 -->
+  <div style="margin-bottom:16px">
+    <div class="subsection">整體脈力補充（可複選）：</div>
+    <div class="tag-grid" id="pulseGrid">
+      <div class="tag" onclick="toggleTag(this)">脈細如絲</div>
+      <div class="tag" onclick="toggleTag(this)">脈弦緊張</div>
+      <div class="tag" onclick="toggleTag(this)">脈滑流利</div>
+      <div class="tag" onclick="toggleTag(this)">脈澀不暢</div>
+      <div class="tag" onclick="toggleTag(this)">脈虛無力</div>
+      <div class="tag" onclick="toggleTag(this)">脈實有力</div>
+      <div class="tag" onclick="toggleTag(this)">脈促（時有一止）</div>
+      <div class="tag" onclick="toggleTag(this)">脈結（緩中一止）</div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="analyzePulse()">脈診辨證</button>
+
+  <div class="result-section" id="pulseResult">
+    <div class="divider"></div>
+    <div class="section-title">脈診辨證結果</div>
+    <div class="result-card">
+      <div class="result-label">三部脈象綜合</div>
+      <div class="result-value" id="pulseResultText">左關弦・右尺沉遲・兩寸細</div>
+      <div class="result-sub" id="pulseResultSub">左關弦脈提示肝氣鬱結；右尺沉遲為腎陽虧虛、命門火衰；兩寸細為心肺氣血不足。三部合參：肝鬱氣滯兼腎陽虛、心氣不足。治宜疏肝解鬱、溫補腎陽、補益心氣。</div>
+    </div>
+    <div class="wuxing-row">
+      <span class="wuxing-tag w-mu">肝鬱</span>
+      <span class="wuxing-tag w-shui">腎陽虛</span>
+      <span class="wuxing-tag w-huo">心氣虛</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 藥方建議 ===== -->
+<div class="panel" id="tab-herbs">
+  <div class="section-title">方劑查詢與建議</div>
+  <div class="input-row">
+    <input class="tcm-input" id="herbSearch" placeholder="搜尋方劑或症狀，如：四君子湯、補腎陽...">
+    <button class="btn" onclick="searchHerbs()">查詢</button>
+  </div>
+
+  <div class="subsection">依常見辨證推薦：</div>
+  <div class="tag-grid" style="margin-bottom:18px">
+    <div class="tag sel" onclick="filterHerbs(this,'all')">全部</div>
+    <div class="tag" onclick="filterHerbs(this,'qi')">補氣類</div>
+    <div class="tag" onclick="filterHerbs(this,'blood')">補血類</div>
+    <div class="tag" onclick="filterHerbs(this,'yang')">補陽類</div>
+    <div class="tag" onclick="filterHerbs(this,'yin')">滋陰類</div>
+    <div class="tag" onclick="filterHerbs(this,'damp')">祛濕類</div>
+    <div class="tag" onclick="filterHerbs(this,'liver')">疏肝類</div>
+  </div>
+
+  <div class="herb-grid" id="herbGrid">
+    <div class="herb-card" data-cat="qi">
+      <div class="herb-name">四君子湯</div>
+      <div class="herb-latin">Si Junzi Tang</div>
+      <div class="herb-desc">人參、白朮、茯苓、炙甘草。補氣健脾之基礎方，主治脾胃氣虛。</div>
+      <div class="herb-tags"><span class="herb-tag">補氣</span><span class="herb-tag">健脾</span><span class="herb-tag">益胃</span></div>
+    </div>
+    <div class="herb-card" data-cat="yang">
+      <div class="herb-name">腎氣丸</div>
+      <div class="herb-latin">Shen Qi Wan</div>
+      <div class="herb-desc">熟地、山藥、山茱萸、澤瀉、茯苓、牡丹皮、桂枝、附子。溫補腎陽，化氣利水。</div>
+      <div class="herb-tags"><span class="herb-tag">溫腎</span><span class="herb-tag">補陽</span><span class="herb-tag">化氣</span></div>
+    </div>
+    <div class="herb-card" data-cat="blood qi">
+      <div class="herb-name">歸脾湯</div>
+      <div class="herb-latin">Gui Pi Tang</div>
+      <div class="herb-desc">黃耆、龍眼肉、酸棗仁、人參、白朮、茯神等。健脾益氣，補血養心安神。</div>
+      <div class="herb-tags"><span class="herb-tag">補血</span><span class="herb-tag">養心</span><span class="herb-tag">安神</span></div>
+    </div>
+    <div class="herb-card" data-cat="qi">
+      <div class="herb-name">補中益氣湯</div>
+      <div class="herb-latin">Bu Zhong Yi Qi Tang</div>
+      <div class="herb-desc">黃耆、升麻、柴胡、人參、白朮、陳皮等。補中益氣，升陽舉陷，主治中氣下陷。</div>
+      <div class="herb-tags"><span class="herb-tag">益氣</span><span class="herb-tag">升陽</span><span class="herb-tag">舉陷</span></div>
+    </div>
+    <div class="herb-card" data-cat="yin">
+      <div class="herb-name">六味地黃丸</div>
+      <div class="herb-latin">Liu Wei Di Huang Wan</div>
+      <div class="herb-desc">熟地黃、山茱萸、山藥、澤瀉、茯苓、牡丹皮。滋陰補腎，主治腎陰虛。</div>
+      <div class="herb-tags"><span class="herb-tag">滋陰</span><span class="herb-tag">補腎</span><span class="herb-tag">固精</span></div>
+    </div>
+    <div class="herb-card" data-cat="blood">
+      <div class="herb-name">四物湯</div>
+      <div class="herb-latin">Si Wu Tang</div>
+      <div class="herb-desc">熟地、白芍、當歸、川芎。補血調血之基礎方，主治血虛、婦科調理。</div>
+      <div class="herb-tags"><span class="herb-tag">補血</span><span class="herb-tag">調經</span><span class="herb-tag">養肝</span></div>
+    </div>
+    <div class="herb-card" data-cat="liver">
+      <div class="herb-name">逍遙散</div>
+      <div class="herb-latin">Xiao Yao San</div>
+      <div class="herb-desc">柴胡、當歸、白芍、白朮、茯苓、炙甘草、薄荷、生薑。疏肝解鬱，健脾養血。</div>
+      <div class="herb-tags"><span class="herb-tag">疏肝</span><span class="herb-tag">解鬱</span><span class="herb-tag">健脾</span></div>
+    </div>
+    <div class="herb-card" data-cat="damp">
+      <div class="herb-name">二陳湯</div>
+      <div class="herb-latin">Er Chen Tang</div>
+      <div class="herb-desc">半夏、橘紅、茯苓、炙甘草。燥濕化痰，理氣和中，主治痰濕咳嗽。</div>
+      <div class="herb-tags"><span class="herb-tag">祛濕</span><span class="herb-tag">化痰</span><span class="herb-tag">理氣</span></div>
+    </div>
+    <div class="herb-card" data-cat="yang">
+      <div class="herb-name">右歸丸</div>
+      <div class="herb-latin">You Gui Wan</div>
+      <div class="herb-desc">熟地、附子、肉桂、山藥、山茱萸、菟絲子、鹿角膠等。溫補腎陽，填精補血。</div>
+      <div class="herb-tags"><span class="herb-tag">溫腎陽</span><span class="herb-tag">填精</span><span class="herb-tag">補血</span></div>
+    </div>
+    <div class="herb-card" data-cat="yin">
+      <div class="herb-name">左歸丸</div>
+      <div class="herb-latin">Zuo Gui Wan</div>
+      <div class="herb-desc">熟地、山藥、枸杞、龜板膠、鹿角膠、菟絲子、牛膝等。滋陰補腎，填精益髓。</div>
+      <div class="herb-tags"><span class="herb-tag">滋陰</span><span class="herb-tag">填精</span><span class="herb-tag">益髓</span></div>
+    </div>
+    <div class="herb-card" data-cat="damp liver">
+      <div class="herb-name">龍膽瀉肝湯</div>
+      <div class="herb-latin">Long Dan Xie Gan Tang</div>
+      <div class="herb-desc">龍膽草、黃芩、梔子、澤瀉、木通等。清瀉肝膽濕熱，主治肝膽濕熱諸證。</div>
+      <div class="herb-tags"><span class="herb-tag">清肝</span><span class="herb-tag">瀉火</span><span class="herb-tag">利濕</span></div>
+    </div>
+    <div class="herb-card" data-cat="blood liver">
+      <div class="herb-name">血府逐瘀湯</div>
+      <div class="herb-latin">Xue Fu Zhu Yu Tang</div>
+      <div class="herb-desc">桃仁、紅花、當歸、川芎、赤芍等。活血化瘀，行氣止痛，主治胸中血瘀。</div>
+      <div class="herb-tags"><span class="herb-tag">活血</span><span class="herb-tag">化瘀</span><span class="herb-tag">行氣</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .content -->
+
+<div class="footer" style="background:var(--paper-warm);border:0.5px solid var(--paper-dark);border-top:none;border-radius:0 0 4px 4px;padding:14px 32px">
+  本系統僅供輔助參考，不構成醫療診斷或治療建議 · 如有不適請諮詢合格中醫師
+</div>
+
+</div><!-- .app-wrap -->
+
+<script>
+function switchTab(name, el) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function toggleTag(el) { el.classList.toggle('sel'); }
+
+function addSymptom() {
+  const input = document.getElementById('symptomInput');
+  const val = input.value.trim();
+  if (!val) return;
+  const grid = document.getElementById('symptomGrid');
+  const tag = document.createElement('div');
+  tag.className = 'tag sel';
+  tag.textContent = val;
+  tag.onclick = function() { toggleTag(this); };
+  grid.appendChild(tag);
+  input.value = '';
+}
+
+function clearTags(gridSel, resultId) {
+  document.querySelectorAll(gridSel + ' .tag').forEach(t => t.classList.remove('sel'));
+  const r = document.getElementById(resultId);
+  if (r) r.classList.remove('visible');
+}
+
+function showResult(id) {
+  const el = document.getElementById(id);
+  el.classList.add('visible');
+  setTimeout(() => el.scrollIntoView({behavior:'smooth',block:'nearest'}), 50);
+}
+
+function analyzeSymptoms() {
+  const sel = document.querySelectorAll('#symptomGrid .tag.sel');
+  if (!sel.length) { alert('請先選擇或輸入症狀'); return; }
+  showResult('symptomResult');
+}
+
+function selectOpt(el) {
+  el.closest('.quiz-options').querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function showConstitution() { showResult('constitutionResult'); }
+
+function analyzeTongueFace() {
+  const tc = document.getElementById('tongueColor').value;
+  const ts = document.getElementById('tongueShape').value;
+  const coat = document.getElementById('tongueCoating').value;
+  const fc = document.getElementById('faceColor').value;
+  const fe = document.getElementById('faceEyes').value;
+
+  const tongueDesc = [tc, ts, coat].filter(Boolean).join('，') || '舌淡，苔白膩，有齒痕';
+  const faceDesc = [fc, fe].filter(Boolean).join('，') || '面色萎黃，眼周略暗';
+
+  document.getElementById('tongueResultText').textContent = tongueDesc || '請選擇舌診項目';
+  document.getElementById('faceResultText').textContent = faceDesc || '請選擇面診項目';
+
+  let tSub = '根據所選舌象，';
+  if (tc.includes('淡白')) tSub += '舌色淡白提示氣血不足；';
+  else if (tc.includes('紅')) tSub += '舌色偏紅提示有熱象；';
+  else if (tc.includes('紫')) tSub += '舌色紫暗提示血瘀；';
+  if (coat.includes('白')) tSub += '白苔主寒；';
+  else if (coat.includes('黃')) tSub += '黃苔主熱；';
+  if (ts.includes('齒痕')) tSub += '齒痕為脾氣虛弱之象。';
+  if (tSub === '根據所選舌象，') tSub += '綜合分析提示氣血略有不足，建議進一步四診合參。';
+  document.getElementById('tongueResultSub').textContent = tSub;
+
+  let fSub = '根據面診觀察，';
+  if (fc.includes('蒼白')) fSub += '面色蒼白提示氣血虧虛或寒證；';
+  else if (fc.includes('萎黃')) fSub += '面色萎黃為脾胃氣虛；';
+  else if (fc.includes('潮紅')) fSub += '兩顴潮紅為陰虛火旺；';
+  if (fe.includes('黑暗')) fSub += '眼周色暗提示腎氣不足。';
+  if (fSub === '根據面診觀察，') fSub += '整體氣色與舌象相互印證，建議結合脈診綜合判斷。';
+  document.getElementById('faceResultSub').textContent = fSub;
+
+  showResult('tongueFaceResult');
+}
+
+function analyzePulse() {
+  const lc = document.getElementById('lCun').value;
+  const lg = document.getElementById('lGuan').value;
+  const lchi = document.getElementById('lChi').value;
+  const rc = document.getElementById('rCun').value;
+  const rg = document.getElementById('rGuan').value;
+  const rchi = document.getElementById('rChi').value;
+
+  const parts = [];
+  if (lc) parts.push('左寸' + lc.split('（')[0]);
+  if (lg) parts.push('左關' + lg.split('（')[0]);
+  if (lchi) parts.push('左尺' + lchi.split('（')[0]);
+  if (rc) parts.push('右寸' + rc.split('（')[0]);
+  if (rg) parts.push('右關' + rg.split('（')[0]);
+  if (rchi) parts.push('右尺' + rchi.split('（')[0]);
+
+  const pulseText = parts.length ? parts.join('・') : '請先選擇各部位脈象';
+  document.getElementById('pulseResultText').textContent = pulseText;
+
+  let sub = '三部合參：';
+  const allPulse = [lc, lg, lchi, rc, rg, rchi].join(' ');
+  if (allPulse.includes('弦')) sub += '弦脈見於肝膽，提示肝氣鬱結；';
+  if (allPulse.includes('沉')) sub += '沉脈主裡，邪氣在裡；';
+  if (allPulse.includes('遲')) sub += '遲脈主寒；';
+  if (allPulse.includes('細')) sub += '細脈主虛，氣血不足；';
+  if (allPulse.includes('數')) sub += '數脈主熱；';
+  if (allPulse.includes('滑')) sub += '滑脈主痰濕或實證；';
+  if (allPulse.includes('澀')) sub += '澀脈主血瘀或精傷；';
+  if (sub === '三部合參：') sub += '整體脈象尚需結合症狀、舌診四診合參，建議諮詢中醫師進行完整診斷。';
+  else sub += '請結合症狀與舌診進行綜合辨證。';
+  document.getElementById('pulseResultSub').textContent = sub;
+
+  showResult('pulseResult');
+}
+
+function filterHerbs(el, cat) {
+  document.querySelectorAll('#tab-herbs .tag').forEach(t => t.classList.remove('sel'));
+  el.classList.add('sel');
+  document.querySelectorAll('#herbGrid .herb-card').forEach(card => {
+    if (cat === 'all' || card.dataset.cat.includes(cat)) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+function searchHerbs() {
+  const q = document.getElementById('herbSearch').value.trim().toLowerCase();
+  if (!q) { filterHerbs(document.querySelector('#tab-herbs .tag'), 'all'); return; }
+  document.querySelectorAll('#herbGrid .herb-card').forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = text.includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
